@@ -21,17 +21,6 @@ const MAX_FILE_BYTES = 8 * 1024 * 1024; // 8MB
 export const runtime = "nodejs"; // pdf-parse/mammoth need Node, not edge
 export const maxDuration = 60;
 
-/**
- * POST /api/resume
- *
- * multipart/form-data:
- *   - resume: File (pdf | docx | doc | txt)          [required]
- *   - jobDescription: string                          [optional]
- *
- * Pipeline: extract text -> parse to CandidateProfile (separate,
- * simpler AI call) -> tailor against JD (v3 prompt) -> validate
- * facts weren't altered -> compute deterministic scores -> respond.
- */
 export async function POST(req: Request) {
   try {
     const form = await req.formData();
@@ -52,9 +41,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // MIME sniffing from the browser can't be fully trusted, but it's a
-    // reasonable first filter; extractResumeText() is the real gate since
-    // it will throw on content it can't actually parse.
+   
     if (file.type && !ACCEPTED_MIME_TYPES.has(file.type)) {
       return Response.json(
         { error: "Unsupported file type. Please upload a PDF, DOCX, or TXT resume." },
@@ -64,7 +51,7 @@ export async function POST(req: Request) {
 
     const bytes = Buffer.from(await file.arrayBuffer());
 
-    // 1. Extract raw text
+  
     let rawText: string;
     try {
       rawText = await extractResumeText(bytes, file.type);
@@ -82,13 +69,13 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2. Structure into CandidateProfile (separate call from tailoring)
+    
     const candidateProfile: CandidateProfile = await parseResumeToProfile(rawText);
 
-    // 3. Tailor against the JD (v3 prompt)
+    
     const tailored = await generateTailoredResume(candidateProfile, jobDescription);
 
-    // 4. Fact-lock validation — reject/retry once if core facts drifted
+    
     const factLockErrors = validateFactLock(candidateProfile, tailored);
     let finalResume = tailored;
     if (factLockErrors.length > 0) {
@@ -107,11 +94,10 @@ export async function POST(req: Request) {
       finalResume = retried;
     }
 
-    // 5. Deterministic scores — never asserted by the model itself
+    
     const scores = computeScores(finalResume);
 
-    // 6. Render the ATS-friendly PDF. Internal-only fields (matchAnalysis,
-    // gaps, evidenceRef, validation) are never written into the PDF.
+    
     let pdfBase64: string;
     try {
       const pdfBuffer = generateResumePdf(finalResume);
@@ -163,13 +149,7 @@ async function generateTailoredResume(
   return object;
 }
 
-/**
- * Diffs the facts that must never change (company, title, dates,
- * education) between the input profile and the model's output.
- * This is the hard backstop the prompt alone can't guarantee — see
- * "§ G. Validation Strategy" in the v3 design: never trust a fact the
- * model reproduced, always verify it against the source.
- */
+
 function validateFactLock(
   input: CandidateProfile,
   output: TailoredResume

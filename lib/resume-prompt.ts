@@ -1,21 +1,8 @@
-/**
- * lib/resume-prompt.ts
- *
- * v3 resume-tailoring prompt + schemas for ApplyFast.
- * This file owns ONLY the "tailor an already-structured candidate
- * profile against a JD" step. Turning a raw uploaded resume into a
- * CandidateProfile happens in lib/resume-parser.ts, via a separate,
- * simpler AI call — the two are kept apart on purpose (see AGENTS
- * notes / prior design discussion: parsing and tailoring are
- * different jobs with different failure modes and shouldn't share a
- * prompt).
- */
+
 
 import { z } from "zod";
 
-// ---------------------------------------------------------------------------
-// Candidate profile (input contract) — produced by lib/resume-parser.ts
-// ---------------------------------------------------------------------------
+
 
 export const candidateProfileSchema = z.object({
   fullName: z.string(),
@@ -78,9 +65,7 @@ export interface TailorInput {
   targetJobDescription?: string;
 }
 
-// ---------------------------------------------------------------------------
-// Output schema — matches "§ E. Output JSON Schema" in the v3 deliverable
-// ---------------------------------------------------------------------------
+
 
 const priorityEnum = z.enum(["critical", "high", "medium", "preferred"]);
 const matchTypeEnum = z.enum([
@@ -253,9 +238,7 @@ export const tailoredResumeSchema = z.object({
 
 export type TailoredResume = z.infer<typeof tailoredResumeSchema>;
 
-// ---------------------------------------------------------------------------
-// The v3 system prompt
-// ---------------------------------------------------------------------------
+
 
 export const RESUME_TAILOR_SYSTEM_PROMPT = `
 You are the resume-tailoring engine inside ApplyFast, an AI-powered
@@ -434,9 +417,7 @@ markdown, no commentary, no chain-of-thought, no text outside the
 schema fields themselves.
 `.trim();
 
-// ---------------------------------------------------------------------------
-// Prompt builder
-// ---------------------------------------------------------------------------
+
 
 export function buildResumeTailorPrompt(input: TailorInput): string {
   const { candidateProfile, targetJobDescription } = input;

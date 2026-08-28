@@ -1,12 +1,4 @@
-/**
- * lib/scoring.ts
- *
- * Deterministic scores computed FROM the model's matchAnalysis output —
- * never asked of the model directly. See "§ F. Scoring Methodology" in
- * the v3 deliverable: the model classifies (priority + match type), the
- * backend does the arithmetic. This keeps scores reproducible and
- * debuggable instead of depending on the model "grading itself."
- */
+
 
 import type { TailoredResume } from "./resume-prompt";
 

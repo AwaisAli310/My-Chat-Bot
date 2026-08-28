@@ -1,16 +1,3 @@
-/**
- * lib/resume-pdf.ts
- *
- * Renders a validated TailoredResume into a clean, single-column,
- * ATS-friendly PDF. Deliberately plain: no tables, no icons, no
- * multi-column layout, no photos — just consistent typography a
- * parser and a recruiter can both read.
- *
- * Internal-only fields (matchAnalysis, gaps, evidenceRef, validation)
- * are NEVER rendered here — this file only ever touches the resume
- * content fields.
- */
-
 import { jsPDF } from "jspdf";
 import type { TailoredResume } from "./resume-prompt";
 
@@ -96,7 +83,7 @@ export function generateResumePdf(resume: TailoredResume): Buffer {
     y += 2;
   };
 
-  // ---- Header: name + contact -------------------------------------------
+  
   doc.setFont("helvetica", "bold");
   doc.setFontSize(20);
   doc.setTextColor(...COLOR_TEXT);
